@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo WebSocket UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="new-design.css" />
+  <link rel="icon" type="image/png" href="/logo2.png" />
+  <link rel="shortcut icon" type="image/png" href="/logo2.png" />
+</head>
+<body>
+  <img src="/logo2.png" alt="Logo" class="body-logo" />
+  <header class="top-bar">
+    <h1 class="brand">
+      <span>Demo WebSocket UI</span>
+    </h1>
+
+    <div class="top-controls">
+      <input
+        id="wsUrl"
+        class="ws-url-input"
+        type="text"
+        value="ws://localhost:3000"
+        placeholder="WebSocket URL"
+        aria-label="WebSocket URL"
+      />
+      <button id="btnConnect" class="btn-primary">Connect</button>
+      <button id="btnDisconnect" class="btn-danger" disabled>Disconnect</button>
+      <div class="status-bar">
+        <div class="dot" id="statusDot"></div>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <section class="top-zone" id="topZone">
+      <div class="left panel-card" id="leftPanel">
+        <div class="panel-card-header">
+          <h2>Control panel</h2>
+        </div>
+
+        <div class="commands-grid">
+          <div class="command-card">
+            <div class="command-card-title">Task management</div>
+            <div class="command-btn-group">
+              <button class="ctl-btn" data-control="createTask">Create</button>
+              <button class="ctl-btn" data-control="moveToTodo">Move</button>
+              <button class="ctl-btn" data-control="startTask">Start</button>
+              <button class="ctl-btn" data-control="markInReview">Review</button>
+              <button class="ctl-btn" data-control="completeTask">Complete</button>
+              <button class="ctl-btn" data-control="listTasks">List</button>
+            </div>
+          </div>
+
+          <div class="command-card-row">
+            <div class="command-card">
+              <div class="command-card-title">Notifications</div>
+              <div class="command-btn-group">
+                <button class="ctl-btn" data-control="getNotifications">Get</button>
+                <button class="ctl-btn" data-control="clearNotifications">Clear</button>
+              </div>
+            </div>
+
+            <div class="command-card">
+              <div class="command-card-title">Review & verification</div>
+              <div class="command-btn-group">
+                <button class="ctl-btn" data-control="requestReview">Request review</button>
+                <button class="ctl-btn" data-control="requestVerification">Request verification</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label for="cmdData">Data (JSON)</label>
+          <textarea id="cmdData" rows="5" placeholder='e.g. {"title":"Write spec","assignee":"alice","taskId":1}'>{}</textarea>
+        </div>
+
+        <button class="btn-primary" id="btnSend" disabled>Send control</button>
+      </div>
+
+      <div class="splitter splitter-vertical" id="splitterVertical" aria-hidden="true"></div>
+
+      <section class="right panel-card" id="rightPanel">
+        <div class="panel-card-header">
+          <h2>Real-time health</h2>
+          <span class="panel-kicker">status, notifications, tasks</span>
+        </div>
+        <div class="zoning-grid">
+          <article class="status-card status-card-connection">
+            <div class="card-label">Connection</div>
+            <div class="card-value" id="connectionState">Disconnected</div>
+            <div class="card-subtext" id="connectionDetail">ws://localhost:3000</div>
+          </article>
+
+          <article class="status-card">
+            <div class="card-topline">
+              <div class="card-label">System status</div>
+              <button type="button" class="icon-btn" id="btnResyncSystem" aria-label="Resync system status" title="Resync status" disabled>
+                <span class="material-symbols-rounded" aria-hidden="true">sync</span>
+              </button>
+            </div>
+            <div class="pill-row">
+              <span class="pill" id="systemEnabledPill">enabled</span>
+              <span class="pill pill-muted" id="systemNotificationsPill">notifications idle</span>
+            </div>
+            <div class="card-subtext" id="systemStatusText">Waiting for a server status message.</div>
+          </article>
+
+          <article class="status-card">
+            <div class="card-label">Active notifications</div>
+            <div class="card-value" id="notificationCount">0</div>
+            <div class="card-subtext" id="notificationSummary">No active notifications</div>
+          </article>
+
+          <article class="status-card">
+            <div class="card-label">Tasks snapshot</div>
+            <div class="card-value" id="taskCount">0</div>
+            <div class="card-subtext" id="taskSummary">0 in progress · 0 completed</div>
+          </article>
+
+          <article class="status-card status-card-wide">
+            <div class="card-label">Last task event</div>
+            <div class="card-value card-value-compact" id="lastTaskEventName">No event yet</div>
+            <div class="card-subtext" id="lastTaskEventDetail">Send a task control to populate this card.</div>
+          </article>
+
+          <article class="status-card status-card-feed">
+            <div class="card-label">Notification feed</div>
+            <div class="feed-list" id="notificationFeed">
+              <div class="feed-empty">No notifications yet.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <div class="splitter splitter-horizontal" id="splitterHorizontal" aria-hidden="true"></div>
+
+    <section class="bottom-zone panel-card" id="bottomPanel">
+      <div class="panel-card-header">
+        <h2>JSON Log console</h2>
+        <button id="btnClearLog" class="btn-secondary">Clear</button>
+      </div>
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <script src="demo-task-ui.js"></script>
+</body>
+</html>

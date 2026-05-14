@@ -1,0 +1,31 @@
+# Git ignore file for Websocket API Client project
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependency directories
+node_modules
+dist
+dist-ssr
+*.local
+
+# dotenv environment files
+.env
+.env.local
+.env.*.local
+# keep a committed example
+!.env.example
+
+# OS and additional outputs
+Thumbs.db
+
+# Optional npm cache directory
+.npm
+coverage/
+build/
+out/
